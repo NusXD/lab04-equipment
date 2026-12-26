@@ -17,6 +17,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { getItems } from "./api";
+import { AddForm } from "./components/AddForm";
 import { EquipmentList } from "./components/EquipmentList";
 import { listAvailable } from "./domain/borrowRules";
 
@@ -33,6 +34,7 @@ export default function App() {
       {isError && <p role="alert">{error.message}</p>}
       {!isError && data && (
         <>
+          <AddForm />
           <p>
             มีอุปกรณ์ {data.length} รายการ · ว่าง {listAvailable(data).length}
           </p>

@@ -15,9 +15,60 @@
 
 import type { Equipment } from "./types";
 
+async function ensureOk(res: Response): Promise<void> {
+  if (res.ok) return;
+  let message = `ทำรายการไม่สำเร็จ (${res.status})`;
+  try {
+    const body: unknown = await res.json();
+    if (
+      typeof body === "object" &&
+      body !== null &&
+      "message" in body &&
+      typeof body.message === "string"
+    ) {
+      message = body.message;
+    }
+  } catch {
+    // ใช้ข้อความเริ่มต้นเมื่อคำตอบไม่ใช่ JSON
+  }
+  throw new Error(message);
+}
+
 export async function getItems(): Promise<Equipment[]> {
   const res = await fetch("/api/items");
   if (!res.ok) throw new Error(`โหลดไม่สำเร็จ (${res.status})`);
   const items: Equipment[] = await res.json();
   return items;
+}
+
+export async function addRequest(name: string): Promise<void> {
+  const res = await fetch("/api/items", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  await ensureOk(res);
+}
+
+export async function borrowRequest(id: number, userId: string): Promise<void> {
+  const res = await fetch(`/api/items/${id}/borrow`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId }),
+  });
+  await ensureOk(res);
+}
+
+export async function returnRequest(id: number): Promise<void> {
+  const res = await fetch(`/api/items/${id}/return`, {
+    method: "POST",
+  });
+  await ensureOk(res);
+}
+
+export async function removeRequest(id: number): Promise<void> {
+  const res = await fetch(`/api/items/${id}`, {
+    method: "DELETE",
+  });
+  await ensureOk(res);
 }

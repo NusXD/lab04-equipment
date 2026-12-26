@@ -13,17 +13,11 @@
 //   ทำสำเร็จแล้ว server ตอบ 204 ไม่มีเนื้อหา (ยกเว้นเพิ่ม) จึงไม่ต้อง res.json()
 
 
-import { Equipment } from "./types";
-const getItems = ():Promise<Equipment[]> => {
-    const items:Equipment[] = [];
-    const = await fetch("/api/items",{
-        method:"GET"
-    })
-    
-    if(!res.ok) throw new Error(`โหลดไม่สำเร็จ (${res.status})`)
-    const items:Equipment[] = await res.json()
-    return res.json
+import type { Equipment } from "./types";
 
+export async function getItems(): Promise<Equipment[]> {
+  const res = await fetch("/api/items");
+  if (!res.ok) throw new Error(`โหลดไม่สำเร็จ (${res.status})`);
+  const items: Equipment[] = await res.json();
+  return items;
 }
-
-export { getItems };

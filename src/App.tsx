@@ -15,36 +15,30 @@
 // CP3 ใส่ <AddForm /> เหนือบรรทัดสรุป แล้วเขียน mutation ใน AddForm.tsx และ EquipmentRow.tsx
 
 
+import { useQuery } from "@tanstack/react-query";
+import { getItems } from "./api";
+import { EquipmentList } from "./components/EquipmentList";
+import { listAvailable } from "./domain/borrowRules";
+
 export default function App() {
-
-
-  const [items, setItems] = useState<Equipment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let ignore = false;
-    async function load() {
-      try {
-        const data = await getItems();
-        if (!ignore) setItems(data);
-      }
-      catch (err) {
-        if (!ignore && err instanceof Error) setError(err.message);
-      }
-      finally {
-        if (!ignore) setLoading(false);
-        }
-    }
-    load();
-    return () => { ignore = true; };
-  }, []);
+  const { data, isPending, isError, error } = useQuery({
+    queryKey: ["items"],
+    queryFn: getItems,
+  });
 
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
-      {loading && <p>กำลังโหลด...</p>}
-      {error && <p></p>}
+      {isPending && <p>กำลังโหลด...</p>}
+      {isError && <p role="alert">{error.message}</p>}
+      {!isError && data && (
+        <>
+          <p>
+            มีอุปกรณ์ {data.length} รายการ · ว่าง {listAvailable(data).length}
+          </p>
+          <EquipmentList items={data} />
+        </>
+      )}
     </main>
   );
 }
